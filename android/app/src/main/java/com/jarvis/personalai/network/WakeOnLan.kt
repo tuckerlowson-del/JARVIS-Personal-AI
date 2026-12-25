@@ -9,7 +9,7 @@ object WakeOnLan {
     fun magicPacket(mac: String): ByteArray {
         require(mac.matches(Regex("^(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$"))) { "Enter a MAC address in AA:BB:CC:DD:EE:FF format." }
         val address = mac.split(":").map { it.toInt(16).toByte() }.toByteArray()
-        return ByteArray(6) { 0xff.toByte() } + ByteArray(16).let { copies ->
+        return ByteArray(6) { 0xff.toByte() } + ByteArray(16 * address.size).let { copies ->
             for (index in 0 until 16) System.arraycopy(address, 0, copies, index * address.size, address.size)
             copies
         }

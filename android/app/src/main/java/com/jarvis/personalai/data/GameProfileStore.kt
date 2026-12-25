@@ -24,7 +24,7 @@ class GameProfileStore(context: Context) {
 
     fun profile(gameId: String = activeGameId()): GameInputProfile {
         if (gameId.isBlank()) return GameInputProfile()
-        val json = try { JSONObject(preferences.getString("profile:$gameId", "{}")) } catch (_: Exception) { JSONObject() }
+        val json = try { JSONObject(preferences.getString("profile:$gameId", "{}").orEmpty()) } catch (_: Exception) { JSONObject() }
         fun key(name: String, fallback: String): String = json.optString(name, fallback).takeIf { it in SAFE_KEYS } ?: fallback
         return GameInputProfile(
             up = key("up", "W"), down = key("down", "S"), left = key("left", "A"),
