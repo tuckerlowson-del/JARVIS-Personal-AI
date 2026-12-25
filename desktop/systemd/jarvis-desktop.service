@@ -1,0 +1,18 @@
+[Unit]
+Description=JARVIS Desktop Agent
+After=graphical-session.target network-online.target
+
+[Service]
+Type=simple
+Environment=PYTHONUNBUFFERED=1
+ExecStart=%h/.local/share/jarvis/.venv/bin/python -m jarvis_agent run
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=%h/.config/jarvis -%h/Documents -%h/Downloads -%h/Desktop
+
+[Install]
+WantedBy=default.target

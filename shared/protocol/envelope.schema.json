@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jarvis.local/protocol/envelope.schema.json",
+  "title": "JARVIS protocol envelope",
+  "type": "object",
+  "required": ["protocol_version", "type", "id", "sent_at"],
+  "properties": {
+    "protocol_version": {"const": 1},
+    "type": {"enum": ["request", "response", "event", "auth", "authenticated", "error"]},
+    "id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "sent_at": {"type": "number"},
+    "method": {"type": "string", "maxLength": 128},
+    "params": {"type": "object"},
+    "ok": {"type": "boolean"},
+    "result": {},
+    "error": {"type": "object"},
+    "topic": {"type": "string", "maxLength": 128},
+    "payload": {},
+    "token": {"type": "string", "maxLength": 256},
+    "device_id": {"type": "string", "minLength": 16, "maxLength": 64},
+    "device_name": {"type": "string", "maxLength": 64}
+  },
+  "allOf": [
+    {"if": {"properties": {"type": {"const": "request"}}}, "then": {"required": ["method"]}},
+    {"if": {"properties": {"type": {"const": "auth"}}}, "then": {"required": ["token", "device_id"]}}
+  ],
+  "additionalProperties": false
+}
