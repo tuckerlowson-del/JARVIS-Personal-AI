@@ -7,7 +7,8 @@ from jarvis_agent.input_control import RemoteInput
 
 
 class InputTests(unittest.TestCase):
-    def test_input_requires_explicit_session(self):
+    @patch("jarvis_agent.input_control.display_size", return_value=(1366, 768))
+    def test_input_requires_explicit_session(self, _display):
         control = RemoteInput()
         with self.assertRaises(PermissionError):
             control.send("key", {"key": "Escape"})
