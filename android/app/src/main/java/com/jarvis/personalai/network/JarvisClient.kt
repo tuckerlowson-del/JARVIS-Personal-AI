@@ -26,6 +26,8 @@ import okhttp3.Request
 import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 import okio.ByteString
 import org.json.JSONObject
 import java.io.IOException
@@ -194,7 +196,7 @@ class JarvisClient {
         val body = JSONObject().put("code", code.trim()).put("device_name", deviceName).toString()
         val request = Request.Builder()
             .url(normalized.trimEnd('/') + "/v1/pair")
-            .post(okhttp3.RequestBody.create(okhttp3.MediaType.get("application/json; charset=utf-8"), body))
+            .post(body.toRequestBody("application/json; charset=utf-8".toMediaType()))
             .build()
         client.newCall(request).execute().use { response ->
             val responseText = response.body?.string().orEmpty()

@@ -49,7 +49,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
-internal enum class Destination(val label: String) {
+enum class Destination(val label: String) {
     HOME("Home"), ASSISTANT("Assistant"), REMOTE("Remote"), GAMES("Games"), TASKS("Tasks"), SETTINGS("Settings")
 }
 
