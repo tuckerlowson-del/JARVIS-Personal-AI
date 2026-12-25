@@ -6,7 +6,7 @@ Repository: <https://github.com/tuckerlowson-del/JARVIS-Personal-AI>
 
 ## Current status
 
-Implementation now spans all eight phases in the build brief. All 25 desktop unit and protocol tests pass, and the Linux release archive builds locally. The Android project, wrapper, and CI build are checked in; this workspace has no JDK or Android SDK, so a local APK build has not run. No Android phone or sleeping Dell was available for physical acceptance.
+Implementation now spans all eight phases in the build brief. All 25 desktop unit and protocol tests pass, the Linux release archive builds, and GitHub Actions run 8 passed desktop tests, Android tests and APK assembly, and relay typechecking. The debug APK is available from the [CI run](https://github.com/tuckerlowson-del/JARVIS-Personal-AI/actions/runs/51863487327). No Android phone or sleeping Dell was available for physical acceptance.
 
 The target Dell is a constrained Core 2 Duo T6600 system with Intel Mobile 4 Series / GM45 graphics and roughly 3 GiB RAM. The available environment reports no H.264 VA-API encoder. JARVIS uses a CPU JPEG/X11 path and reports measured FPS. The 30 and 60 FPS choices are targets; this hardware is currently capped at 12 capture FPS by default.
 
@@ -25,7 +25,7 @@ The target Dell is a constrained Core 2 Duo T6600 system with Intel Mobile 4 Ser
 | Notifications | Android task notifications when notification permission is granted and the app process is alive | No always-on Android foreground service; keep JARVIS open for live sessions |
 | Wake-on-LAN | Phone sends a magic packet on the same LAN and then attempts reconnect; desktop CLI can wake another configured host | Firmware and adapter support remain untested. Waking the Dell from away from home needs an always-on LAN gateway |
 | Remote access | Optional Cloudflare Durable Object WSS relay source; desktop connects outbound; no router forwarding | Relay is not deployed or tested. Direct access is for the private LAN |
-| Build and packaging | Gradle wrapper and Android CI build; Python checks and Linux tarball with SHA-256 | Desktop archive built locally; Android CI result is pending the first pushed workflow run |
+| Build and packaging | Gradle wrapper and Android CI build; Python checks and Linux tarball with SHA-256 | CI run 8 passed desktop, Android, and relay jobs; debug APK artifact is available from the run |
 
 ## Architecture
 
@@ -107,7 +107,7 @@ cd android
 ./gradlew --no-daemon testDebugUnitTest assembleDebug
 ```
 
-GitHub Actions runs desktop tests, creates the Linux archive, tests the Android URL and Wake-on-LAN helpers, assembles a debug APK artifact, and typechecks the Cloudflare Worker. Hardware-dependent voice, input, streaming, game, and wake tests still require the actual phone and Dell.
+GitHub Actions run 8 passed desktop tests, created the Linux archive, tested Android URL and Wake-on-LAN helpers, assembled a debug APK artifact, and typechecked the Cloudflare Worker. Hardware-dependent voice, input, streaming, game, and wake tests still require the actual phone and Dell.
 
 ## Security model
 
@@ -131,7 +131,7 @@ See [the threat model](docs/security/threat-model.md), [permission policy](docs/
 
 ## Roadmap and acceptance
 
-All eight phases have implementation paths in this repository. The remaining work is to build/install the Android app on the user's phone, pair it with the Dell, measure actual stream and audio performance, test a supported game, confirm Wake-on-LAN, deploy and test the remote relay, and verify the CI Android artifact. These are device, network, account, and build validations—not claims that the acceptance criteria have already passed.
+All eight phases have implementation paths in this repository. The remaining work is to install the Android app on the user's phone, pair it with the Dell, measure actual stream and audio performance, test a supported game, confirm Wake-on-LAN, and deploy and test the remote relay. These are device and network validations—not claims that hardware acceptance has already passed.
 
 ## Troubleshooting
 

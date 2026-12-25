@@ -33,7 +33,7 @@
 | 5 · AI orchestrator | Complete: provider interface, registered tool schemas, bounded loop, per-tool authorization, verification, cancel, persistent user memory | Provider calls require user credentials and were not exercised |
 | 6 · Browser, files, system tools | Complete: public browser open/fetch, scoped files, system status/diagnostics, exact-approved Flathub install, task notifications | File and permission tests pass; live browser/package install and background notification behavior untested |
 | 7 · Gaming | Complete: Steam/Desktop discovery, launch, X11 window detection, per-game key maps, and stream presets | No supported game installed or tested on the Dell |
-| 8 · Power and polish | Complete in code: same-LAN phone Wake-on-LAN, reconnect backoff, private bind, diagnostics, Linux archive/checksum, Android CI workflow, and security docs | Wake support, reconnect after physical network loss, relay deployment, Android CI build, and performance acceptance remain open |
+| 8 · Power and polish | Complete in code: same-LAN phone Wake-on-LAN, reconnect backoff, private bind, diagnostics, Linux archive/checksum, Android CI workflow, and security docs | GitHub Actions run 8 passed all desktop, Android, and relay jobs; Wake support, physical reconnect, relay deployment, and performance acceptance remain open |
 
 ## Verification completed locally
 
@@ -41,7 +41,7 @@
 - `python3 -m compileall -q desktop/jarvis_agent` — pass.
 - `./desktop/scripts/build-release.sh` — creates a Linux agent tarball and SHA-256 file.
 - `git diff --check` — pass.
-- An Android APK has not been built locally because this host has no JDK or Android SDK. The first GitHub Actions run must verify the wrapper, dependency resolution, Android unit tests, and debug APK build.
+- This host has no JDK or Android SDK, so the Android build ran in GitHub Actions. Run 8 passed Android unit tests and debug APK assembly; the debug APK artifact is available from [the run](https://github.com/tuckerlowson-del/JARVIS-Personal-AI/actions/runs/51863487327).
 
 ## Remaining end-to-end checks
 
