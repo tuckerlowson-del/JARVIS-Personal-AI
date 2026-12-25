@@ -27,9 +27,7 @@ export default {
   },
 };
 
-export class RelayRoom implements DurableObject {
-  constructor(private readonly ctx: DurableObjectState, _env: Env) {}
-
+export class RelayRoom extends DurableObject<Env> {
   async fetch(request: Request): Promise<Response> {
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
       return new Response("WebSocket required", { status: 426 });
