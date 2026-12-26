@@ -61,3 +61,33 @@ jobs:
       - name: Typecheck Cloudflare Worker
         working-directory: backend/relay
         run: npm run typecheck
+
+  publish-release:
+    name: Publish latest builds to GitHub Releases
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [desktop, android, relay]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download Linux and Android build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Publish or update rolling release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: continuous
+          name: Latest successful builds
+          body: |
+            Automatically updated after every successful CI run on the main branch.
+
+            These are the latest Linux desktop agent and Android debug APK builds.
+          prerelease: true
+          make_latest: false
+          files: |
+            release-assets/*
+          overwrite_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
