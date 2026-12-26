@@ -41,6 +41,9 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("run", help="run the TLS desktop agent in this user session")
     sub.add_parser("pair", help="create a single-use Android pairing code")
     sub.add_parser("doctor", help="report available desktop capabilities")
+    sub.add_parser("chatgpt-sign-in", help="connect a ChatGPT account for eligible plan-powered AI requests")
+    sub.add_parser("chatgpt-status", help="show the connected ChatGPT account and plan permission")
+    sub.add_parser("chatgpt-sign-out", help="disconnect the saved ChatGPT account locally")
     wol = sub.add_parser("set-wol", help="configure a Wake-on-LAN target after hardware checks")
     wol.add_argument("mac", help="target network adapter MAC address")
     wol.add_argument("--broadcast", default="255.255.255.255", help="broadcast address on the home network")
@@ -70,11 +73,48 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "doctor":
         return doctor(config)
+    if args.command == "chatgpt-sign-in":
+        from .siwc import sign_in
+        try:
+            result = sign_in()
+        except Exception as exc:
+            print(f"ChatGPT sign-in failed: {exc}", file=sys.stderr)
+            return 1
+        print("Connected to ChatGPT as " + (result.get("email") or "your account"))
+        print("ChatGPT plan usage: " + ("enabled" if result.get("plan_usage") else "not granted; sign in again and enable the permission"))
+        return 0
+    if args.command == "chatgpt-status":
+        from .siwc import status
+        result = status()
+        print(json.dumps(result, indent=2))
+        return 0 if result.get("connected") else 1
+    if args.command == "chatgpt-sign-out":
+        from .siwc import _save_profiles
+        _save_profiles([])
+        print("The saved ChatGPT account was disconnected from this device.")
+        return 0
     if args.command == "run":
+        overlay = None
+        if os.environ.get("DISPLAY") and shutil.which("xdotool"):
+            try:
+                overlay = subprocess.Popen(
+                    [sys.executable, "-m", "jarvis_agent.overlay"],
+                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL, start_new_session=True,
+                )
+            except OSError:
+                overlay = None
         try:
             asyncio.run(run_server(config))
         except KeyboardInterrupt:
             pass
+        finally:
+            if overlay and overlay.poll() is None:
+                overlay.terminate()
+                try:
+                    overlay.wait(timeout=2)
+                except subprocess.TimeoutExpired:
+                    overlay.kill()
         return 0
     if args.command == "set-wol":
         mac = args.mac.upper()
