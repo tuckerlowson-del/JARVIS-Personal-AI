@@ -62,6 +62,7 @@ fun JarvisApp(client: JarvisClient, vault: CredentialVault, initialSettings: Con
     val streamStats by client.streamStats.collectAsState()
     var settings by remember { mutableStateOf(initialSettings ?: ConnectionSettings()) }
     var destination by remember { mutableStateOf(Destination.HOME) }
+    var remoteFullscreen by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf("") }
     var pendingApproval by remember { mutableStateOf<JSONObject?>(null) }
     val tasks = remember { mutableStateListOf<JSONObject>() }
@@ -133,7 +134,7 @@ fun JarvisApp(client: JarvisClient, vault: CredentialVault, initialSettings: Con
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Scaffold(
                 bottomBar = {
-                    NavigationBar(containerColor = JarvisSurface) {
+                    if (!remoteFullscreen) NavigationBar(containerColor = JarvisSurface) {
                         Destination.entries.filter { it != Destination.GAMES }.forEach { item ->
                             val icon = when (item) {
                                 Destination.HOME -> Icons.Default.Home
@@ -156,25 +157,25 @@ fun JarvisApp(client: JarvisClient, vault: CredentialVault, initialSettings: Con
             ) { padding ->
                 Column(Modifier.fillMaxSize().padding(padding), verticalArrangement = Arrangement.Top) {
                     when (destination) {
-                        Destination.HOME -> HomeScreen(linkState, status, settings, notice, onConnect = { client.connect(settings) }, onNavigate = { destination = it })
-                        Destination.ASSISTANT -> AssistantScreen(
+                        Destination.HOME -> { remoteFullscreen = false; HomeScreen(linkState, status, settings, notice, onConnect = { client.connect(settings) }, onNavigate = { destination = it }) }
+                        Destination.ASSISTANT -> { remoteFullscreen = false; AssistantScreen(
                             client = client,
                             chat = chat,
                             history = history,
                             onNotice = { notice = it },
                             onStopSpeaking = { tts.stop() },
-                        )
-                        Destination.REMOTE -> RemoteScreen(client, linkState, bitmap, streamStats, gameProfiles, onNotice = { notice = it })
-                        Destination.GAMES -> GamesScreen(client, gameProfiles, onNotice = { notice = it })
-                        Destination.TASKS -> TasksScreen(
+                        ) }
+                        Destination.REMOTE -> RemoteScreen(client, linkState, bitmap, streamStats, gameProfiles, onNotice = { notice = it }, onFullscreenChange = { remoteFullscreen = it })
+                        Destination.GAMES -> { remoteFullscreen = false; GamesScreen(client, gameProfiles, onNotice = { notice = it }) }
+                        Destination.TASKS -> { remoteFullscreen = false; TasksScreen(
                             client = client,
                             tasks = tasks,
                             pendingApproval = pendingApproval,
                             onApprovalLoaded = { approval -> pendingApproval = approval },
                             onApprovalClosed = { pendingApproval = null },
                             onNotice = { notice = it },
-                        )
-                        Destination.SETTINGS -> SettingsScreen(
+                        ) }
+                        Destination.SETTINGS -> { remoteFullscreen = false; SettingsScreen(
                             client = client,
                             settings = settings,
                             linkState = linkState,
@@ -187,7 +188,7 @@ fun JarvisApp(client: JarvisClient, vault: CredentialVault, initialSettings: Con
                                 vault.clear()
                                 settings = ConnectionSettings()
                             },
-                        )
+                        ) }
                     }
                 }
             }
