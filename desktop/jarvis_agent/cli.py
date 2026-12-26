@@ -71,10 +71,27 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "doctor":
         return doctor(config)
     if args.command == "run":
+        overlay = None
+        if os.environ.get("DISPLAY") and shutil.which("xdotool"):
+            try:
+                overlay = subprocess.Popen(
+                    [sys.executable, "-m", "jarvis_agent.overlay"],
+                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL, start_new_session=True,
+                )
+            except OSError:
+                overlay = None
         try:
             asyncio.run(run_server(config))
         except KeyboardInterrupt:
             pass
+        finally:
+            if overlay and overlay.poll() is None:
+                overlay.terminate()
+                try:
+                    overlay.wait(timeout=2)
+                except subprocess.TimeoutExpired:
+                    overlay.kill()
         return 0
     if args.command == "set-wol":
         mac = args.mac.upper()
