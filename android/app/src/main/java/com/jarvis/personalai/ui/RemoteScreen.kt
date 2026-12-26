@@ -1,6 +1,8 @@
 package com.jarvis.personalai.ui
 
 import android.graphics.Bitmap
+import android.app.Activity
+import android.content.pm.ActivityInfo
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -48,8 +50,30 @@ import org.json.JSONObject
 import kotlin.math.abs
 
 @Composable
-fun RemoteScreen(client: JarvisClient, linkState: LinkState, bitmap: Bitmap?, streamStats: JSONObject?, gameProfiles: GameProfileStore, onNotice: (String) -> Unit) {
+fun RemoteScreen(client: JarvisClient, linkState: LinkState, bitmap: Bitmap?, streamStats: JSONObject?, gameProfiles: GameProfileStore, onNotice: (String) -> Unit, onFullscreenChange: (Boolean) -> Unit = {}) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val view = LocalView.current
+    var fullscreen by remember { mutableStateOf(false) }
+    androidx.compose.runtime.DisposableEffect(fullscreen) {
+        val activity = context as? Activity
+        val window = activity?.window
+        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+        if (fullscreen) {
+            activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            controller?.hide(WindowInsetsCompat.Type.systemBars())
+            controller?.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        } else {
+            controller?.show(WindowInsetsCompat.Type.systemBars())
+            activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        }
+        onFullscreenChange(fullscreen)
+        onDispose {
+            controller?.show(WindowInsetsCompat.Type.systemBars())
+            activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            onFullscreenChange(false)
+        }
+    }
     val capabilities by client.capabilities.collectAsState()
     val audioActive by client.audioEnabled.collectAsState()
     var profile by remember(gameProfiles.activeGameId()) { mutableStateOf(gameProfiles.profile().streamProfile) }
@@ -96,9 +120,10 @@ fun RemoteScreen(client: JarvisClient, linkState: LinkState, bitmap: Bitmap?, st
         }
     }
 
-    Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxSize().then(if (fullscreen) Modifier else Modifier.padding(14.dp)), verticalArrangement = Arrangement.spacedBy(if (fullscreen) 0.dp else 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Remote desktop", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+            Text(if (fullscreen) "JARVIS Remote" else "Remote desktop", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+            OutlinedButton(onClick = { fullscreen = !fullscreen }) { Text(if (fullscreen) "Exit full screen" else "Full screen") }
             Box {
                 OutlinedButton(onClick = { menuExpanded = true }) { Text(if (profile == "standard") "30 FPS target" else "60 FPS target") }
                 DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
