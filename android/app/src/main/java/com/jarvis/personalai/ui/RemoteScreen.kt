@@ -28,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -78,6 +79,7 @@ fun RemoteScreen(client: JarvisClient, linkState: LinkState, bitmap: Bitmap?, st
             onFullscreenChange(false)
         }
     }
+    BackHandler(enabled = fullscreen) { fullscreen = false }
     val capabilities by client.capabilities.collectAsState()
     val audioActive by client.audioEnabled.collectAsState()
     var profile by remember(gameProfiles.activeGameId()) { mutableStateOf(gameProfiles.profile().streamProfile) }
@@ -173,7 +175,7 @@ fun RemoteScreen(client: JarvisClient, linkState: LinkState, bitmap: Bitmap?, st
                 Image(
                     bitmap = bitmap.asImageBitmap(),
                     contentDescription = "Live desktop screen. Tap to click, long press for right click, drag to scroll.",
-                    modifier = Modifier.fillMaxWidth().aspectRatio(bitmap.width.toFloat() / bitmap.height.toFloat()).pointerInput(bitmap, inputActive, screenWidth, screenHeight) {
+                    modifier = (if (fullscreen) Modifier.fillMaxSize() else Modifier.fillMaxWidth().aspectRatio(bitmap.width.toFloat() / bitmap.height.toFloat())).pointerInput(bitmap, inputActive, screenWidth, screenHeight) {
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = false)
                             var last = down.position
